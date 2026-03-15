@@ -33,7 +33,7 @@ def sidebar_filters(df):
     match_selected = st.sidebar.selectbox("Select Match", map_df["match_id"].unique())
     match_df = map_df[map_df["match_id"] == match_selected]
 
-    # compute match_time (seconds since match start) but DO NOT filter here
+    # compute match_time (milliseconds since match start) but DO NOT filter here
     match_start = match_df["ts"].min()
     match_df = match_df.copy()
     match_df["match_time"] = (match_df["ts"] - match_start).dt.total_seconds() * 1000
@@ -42,10 +42,10 @@ def sidebar_filters(df):
 
     if max_time <= 1:
         time_selected = max_time
-        st.sidebar.write(f"Match duration: {max_time} seconds")
+        st.sidebar.write(f"Match duration: {max_time: .1f} ms")
     else:
         if "replay_time" not in st.session_state:
-            st.session_state.replay_time = max_time
+            st.session_state.replay_time = 0.0
 
         time_selected = st.sidebar.slider(
             "Match Timeline (seconds)",
@@ -55,7 +55,7 @@ def sidebar_filters(df):
             step=max_time / 100,
         )
 
-    st.sidebar.write(f"Current Time: {time_selected:.1f} seconds")
+    st.sidebar.write(f"Current Time: {time_selected:.1f} ms")
     # Playback controls
     col1, col2 = st.sidebar.columns(2)
 
@@ -332,6 +332,17 @@ minimap = load_minimap(map_selected)
 # Store replay time in session state
 max_time = match_df["match_time"].max()
 
+if (
+    "active_match_id" not in st.session_state
+    or st.session_state.active_match_id != match_df["match_id"].iloc[0]
+):
+    st.session_state.active_match_id = match_df["match_id"].iloc[0]
+    st.session_state.replay_time = 0.0
+    st.session_state.playing = False
+
+if not playing:
+    st.session_state.replay_time = time_selected
+
 if playing:
     step = max_time / 200
     st.session_state.replay_time += step
@@ -343,7 +354,7 @@ if playing:
     time.sleep(0.05)
     st.rerun()
 
-current_time = st.session_state.replay_time
+current_time = min(st.session_state.replay_time, max_time)
 
 # Filter data using updated time
 movement_df, event_df = prepare_data(match_df, current_time)
