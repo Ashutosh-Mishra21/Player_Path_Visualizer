@@ -1,0 +1,40 @@
+Create the following folder and file structure inside the already existing root folder named:
+
+lila-player-visualization
+
+IMPORTANT RULES:
+- Do NOT generate any code inside the files.
+- All code files must be completely blank.
+- Only create the folders and empty files.
+- Do not add comments, placeholders, or templates.
+- Only create the structure.
+
+Folder Structure:
+
+lila-player-visualization/
+│
+├── data/
+│   └── player_data/
+│
+├── minimaps/
+│   ├── AmbroseValley_Minimap.png
+│   ├── GrandRift_Minimap.png
+│   └── Lockdown_Minimap.jpg
+│
+├── src/
+│   ├── data_loader.py
+│   ├── coordinate_mapper.py
+│   ├── event_processor.py
+│   └── heatmap_utils.py
+│
+├── app.py
+│
+├── requirements.txt
+├── ARCHITECTURE.md
+├── INSIGHTS.md
+└── README.md
+
+Requirements:
+- Only create the folders and files.
+- All `.py`, `.md`, and `.txt` files must be empty.
+- Do not modify the root folder name.
